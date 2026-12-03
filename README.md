@@ -17,7 +17,7 @@ This is a generic nextjs project in a docker.
 
 ## Getting started
 
-Requires Node.js 24 and npm. Docker with Compose is also required for the
+Requires Node.js 26 and npm. Docker with Compose is also required for the
 container workflows.
 
 ### Docker
