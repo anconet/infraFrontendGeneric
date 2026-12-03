@@ -1,0 +1,8 @@
+services:
+  server:
+    extends:
+      file: compose.yaml
+      service: server
+    environment:
+      NODE_ENV: production
+    command: ["npm", "run", "start", "--", "--hostname", "0.0.0.0"]

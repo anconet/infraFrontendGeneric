@@ -17,22 +17,47 @@ This is a generic nextjs project in a docker.
 
 ## Getting started
 
-Requires Node.js 24 and npm, or Docker with Compose.
+Requires Node.js 24 and npm. Docker with Compose is also required for the
+container workflows.
 
 ### Docker
 
+The development and production Compose files share settings in `compose.yaml`.
+The default `docker compose up --build` runs the development configuration.
+
+#### Development
+
 ```sh
-docker compose up --build
+npm ci
+mkdir -p .next
+docker compose -f compose.Development.yaml up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The project directory and
-`node_modules` are bind-mounted from the host, so source edits are reflected in
-the container. Compose runs `npm ci` on startup to populate the mounted
-`node_modules` from the lockfile. This replaces the host's `node_modules`; do
-not share it with a host installation using a different OS or architecture.
-The container runs as root, so files it creates in bind mounts may be root-owned
-on Linux.
-Stop the server with Ctrl+C, then run `docker compose down`.
+#### Production
+
+```sh
+npm ci
+mkdir -p .next
+docker compose -f compose.Production.yaml run --rm server npm run build
+docker compose -f compose.Production.yaml up --build
+```
+
+Both configurations mount `src`, `node_modules`, `package.json`, `tsconfig.json`,
+`postcss.config.mjs`, and `vitest.setup.ts` from the host read-only. Install
+dependencies on the host before starting; native dependencies must be compatible
+with the container's Linux environment and architecture. The image does not
+contain the application or its dependencies.
+
+Next.js writes its build output to the host's `.next` directory. The directory
+and its contents must be writable by the container's `node` user (UID 1000).
+Local, development, and production runs share this output: rebuild for
+production after development, and don't run them simultaneously. Development
+reflects source changes; production requires a new build and restart.
+
+Open [http://localhost:3000](http://localhost:3000). Set `PORT` in the shell or
+in a `.env` file (see `.env.example`) to change the host and container port.
+Other `.env` values are not automatically passed to the container. Stop the
+server with Ctrl+C, then use the same `-f` option with `docker compose down`.
 
 ### Local development
 
